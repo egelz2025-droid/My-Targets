@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الطريقة اليابانية - مربعات تحقيق الأهداف</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,Arial,sans-serif; }
+  body { min-height:100vh; background:#f4f6fa; padding:25px 20px 60px; color:#1a1a2e; }
+
+  #loginScreen {
+    position:fixed; inset:0; z-index:9999;
+    background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .login-box {
+    background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12);
+    backdrop-filter:blur(14px); border-radius:20px; padding:36px 30px;
+    width:100%; max-width:380px; text-align:center;
+    box-shadow:0 25px 60px rgba(0,0,0,0.45);
+  }
+  .login-box .lock-icon { font-size:3rem; margin-bottom:14px; }
+  .login-box h2 {
+    font-size:1.35rem; margin-bottom:8px;
+    background:linear-gradient(90deg,#e94560,#f5a623);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .login-box p { color:#8899aa; font-size:0.85rem; margin-bottom:22px; }
+  .login-box input {
+    width:100%; padding:13px 16px; border-radius:12px; margin-bottom:10px;
+    border:1px solid rgba(255,255,255,0.18); background:rgba(255,255,255,0.07);
+    color:#fff; font-size:0.95rem; outline:none; transition:border-color 0.2s,background 0.2s;
+  }
+  .login-box input:focus { border-color:#e94560; background:rgba(255,255,255,0.11); }
+  .login-box input::placeholder { color:#6b7b8c; }
+  .login-box button {
+    width:100%; margin-top:6px; padding:13px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,#e94560,#c23152); color:#fff;
+    font-size:1rem; font-weight:700; cursor:pointer; transition:transform 0.2s,box-shadow 0.2s;
+  }
+  .login-box button:hover { transform:translateY(-2px); box-shadow:0 10px 25px rgba(233,69,96,0.45); }
+  .login-error { color:#ff6b6b; font-size:0.8rem; margin-top:12px; min-height:18px; opacity:0; transition:opacity 0.25s; }
+  .login-error.show { opacity:1; }
+
+  #mainApp { display:none; }
+  #mainApp.visible { display:block; }
+
+  .header { text-align:center; margin-bottom:15px; }
+  h1 { font-size:1.7rem; margin-bottom:8px; color:#c23152; font-weight:800; }
+  .subtitle { color:#667788; font-size:0.85rem; }
+
+  .status-bar {
+    text-align:center; margin-bottom:15px; font-size:0.78rem; color:#667788;
+  }
+  .status-dot {
+    display:inline-block; width:8px; height:8px; border-radius:50%;
+    background:#94a3b8; margin-left:6px; vertical-align:middle;
+  }
+  .status-dot.ok { background:#2e7d32; }
+  .status-dot.err { background:#e94560; }
+
+  .user-info {
+    text-align:center; margin-bottom:12px; font-size:0.82rem; color:#667788;
+  }
+  .user-info b { color:#c23152; }
+
+  .toolbar { display:flex; justify-content:center; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+  .btn {
+    padding:9px 18px; border:none; border-radius:10px; font-size:0.85rem;
+    font-weight:700; cursor:pointer; transition:all 0.25s ease;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-add { background:linear-gradient(135deg,#e94560,#c23152); color:#fff; }
+  .btn-add:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(233,69,96,0.35); }
+  .btn-save-img { background:linear-gradient(135deg,#2e7d32,#1b5e20); color:#fff; }
+  .btn-save-img:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(46,125,50,0.35); }
+  .btn-users { background:linear-gradient(135deg,#6a1b9a,#4a148c); color:#fff; }
+  .btn-users:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(106,27,154,0.35); }
+  .btn-reset { background:#fff; color:#667788; border:1px solid #d0d7e2; }
+  .btn-reset:hover { background:#eef2f7; color:#1a1a2e; }
+  .btn-logout { background:#fff; color:#c23152; border:1px solid #f0c0c8; }
+  .btn-logout:hover { background:#fdecef; }
+
+  .goals-container {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    max-width:1300px; margin:0 auto;
+  }
+  .goal-card {
+    background:#fff; border:1px solid #e2e8f0; border-radius:14px;
+    padding:8px; position:relative; box-shadow:0 4px 14px rgba(30,50,90,0.08);
+  }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,auto); gap:4px; }
+  .box {
+    border-radius:7px; padding:4px 3px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; cursor:pointer;
+    position:relative; transition:transform 0.2s ease,box-shadow 0.2s ease,border-color 0.2s ease;
+    min-height:50px; overflow:hidden;
+  }
+  .box:hover { transform:translateY(-2px) scale(1.03); box-shadow:0 6px 14px rgba(30,50,90,0.15); }
+  .center {
+    background:linear-gradient(135deg,#e94560,#c23152);
+    box-shadow:0 0 12px rgba(233,69,96,0.35);
+    grid-column:2; grid-row:2; z-index:2; color:#fff;
+  }
+  .center .icon { font-size:0.95rem; margin-bottom:1px; }
+  .center .title { font-size:0.55rem; font-weight:800; line-height:1.15; }
+  .center .desc { font-size:0.42rem; opacity:0.95; margin-top:1px; line-height:1.15; }
+  .factor { background:#f8fafc; border:1px solid #dbe3ec; }
+  .factor .icon { font-size:0.75rem; margin-bottom:1px; }
+  .factor .title { font-size:0.48rem; font-weight:700; color:#c27a00; line-height:1.15; }
+  .factor .desc { font-size:0.4rem; color:#5a6b7d; line-height:1.15; margin-top:1px; }
+  .factor:hover { border-color:#f5a623; box-shadow:0 0 12px rgba(245,166,35,0.25); }
+  .f1{grid-column:1;grid-row:1;border-top:2px solid #4fc3f7;}
+  .f2{grid-column:2;grid-row:1;border-top:2px solid #81c784;}
+  .f3{grid-column:3;grid-row:1;border-top:2px solid #ffb74d;}
+  .f4{grid-column:1;grid-row:3;border-top:2px solid #ba68c8;}
+  .f5{grid-column:2;grid-row:3;border-top:2px solid #4dd0e1;}
+  .f6{grid-column:3;grid-row:3;border-top:2px solid #f06292;}
+  .f7{grid-column:1;grid-row:2;border-top:2px solid #aed581;}
+  .f8{grid-column:3;grid-row:2;border-top:2px solid #9575cd;}
+
+  .del-goal {
+    position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:50%;
+    border:none; background:#eef2f7; color:#e94560; font-size:0.7rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all 0.2s; z-index:5;
+  }
+  .del-goal:hover { background:#e94560; color:#fff; }
+  .privacy-tag {
+    position:absolute; top:4px; right:4px; font-size:0.55rem;
+    padding:2px 6px; border-radius:8px; z-index:5; font-weight:700;
+    display:flex; align-items:center; gap:3px; cursor:pointer;
+  }
+  .privacy-tag.public { background:#e0f2fe; color:#0369a1; }
+  .privacy-tag.private { background:#fef3c7; color:#b45309; }
+  .privacy-tag.readonly { cursor:default; }
+  .del-factor {
+    position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%;
+    border:none; background:rgba(0,0,0,0.35); color:#fff; font-size:0.5rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all 0.2s; z-index:4; opacity:0;
+  }
+  .box:hover .del-factor { opacity:1; }
+  .del-factor:hover { background:#e94560; }
+  .add-factor {
+    border-radius:7px; border:2px dashed #cbd5e1; background:#f8fafc; color:#94a3b8;
+    display:flex; align-items:center; justify-content:center; font-size:0.9rem;
+    cursor:pointer; transition:all 0.2s; min-height:50px;
+  }
+  .add-factor:hover { border-color:#f5a623; color:#c27a00; background:#fff8ec; }
+  .edit-hint {
+    position:absolute; bottom:1px; left:3px; font-size:0.4rem;
+    opacity:0; transition:opacity 0.2s; color:#8899aa;
+  }
+  .box:hover .edit-hint { opacity:0.8; }
+
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(20,30,50,0.55); backdrop-filter:blur(5px);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-overlay.active { display:flex; }
+  .modal {
+    background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:22px;
+    width:100%; max-width:380px; box-shadow:0 20px 60px rgba(20,30,50,0.25);
+  }
+  .modal h3 { margin-bottom:16px; font-size:1rem; color:#c23152; }
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:0.78rem; color:#667788; margin-bottom:5px; }
+  .field input, .field select {
+    width:100%; padding:9px 11px; border-radius:8px; border:1px solid #d0d7e2;
+    background:#f8fafc; color:#1a1a2e; font-size:0.85rem; outline:none; transition:border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color:#e94560; background:#fff; }
+  .modal-actions { display:flex; gap:10px; margin-top:18px; }
+  .modal-actions .btn { flex:1; justify-content:center; }
+  .btn-save { background:linear-gradient(135deg,#e94560,#c23152); color:#fff; }
+  .btn-cancel { background:#eef2f7; color:#667788; }
+
+  .users-list { max-height:260px; overflow-y:auto; margin-bottom:14px; }
+  .user-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:8px 10px; background:#f8fafc; border-radius:8px; margin-bottom:6px;
+    font-size:0.82rem;
+  }
+  .user-row .uname { font-weight:700; color:#1a1a2e; }
+  .user-row .admin-badge {
+    background:#e0f2fe; color:#0369a1; font-size:0.65rem;
+    padding:1px 6px; border-radius:6px; margin-right:6px;
+  }
+  .user-row button {
+    background:#fdecef; color:#c23152; border:none; border-radius:6px;
+    padding:4px 10px; font-size:0.72rem; font-weight:700; cursor:pointer;
+  }
+  .user-row button:hover { background:#e94560; color:#fff; }
+
+  .empty-state {
+    grid-column:1/-1; text-align:center; padding:40px 20px;
+    background:#fff; border:2px dashed #e94560; border-radius:14px; color:#c23152;
+  }
+  .empty-state .icon { font-size:2.5rem; margin-bottom:10px; }
+  .empty-state .title { font-weight:800; font-size:1.1rem; margin-bottom:6px; }
+  .empty-state .desc { font-size:0.85rem; color:#667788; line-height:1.6; }
+
+  @media (max-width:1100px) {
+    .goals-container { grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width:700px) {
+    .goals-container { grid-template-columns:1fr; }
+    .grid { gap:4px; }
+    .box, .add-factor { min-height:48px; padding:4px 3px; border-radius:6px; }
+    h1 { font-size:1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="loginScreen">
+    <div class="login-box">
+      <div class="lock-icon">🔐</div>
+      <h2>تسجيل الدخول</h2>
+      <p>أدخل اسم المستخدم وكلمة المرور</p>
+      <input type="text" id="usernameInput" placeholder="اسم المستخدم" autocomplete="off">
+      <input type="password" id="passwordInput" placeholder="كلمة المرور" autocomplete="off">
+      <button onclick="checkLogin()">دخول</button>
+      <div class="login-error" id="loginError">بيانات غير صحيحة</div>
+    </div>
+  </div>
+
+  <div id="mainApp">
+    <div class="header">
+      <h1>الطريقة اليابانية لتحقيق الأهداف</h1>
+      <p class="subtitle">الهدف في المنتصف — 8 عوامل نجاح حوله — اضغط للتعديل</p>
+    </div>
+
+    <div class="user-info">مسجّل الدخول: <b id="currentUserLabel"></b></div>
+    <div class="status-bar">
+      <span id="dbStatus">جاري الاتصال بقاعدة البيانات...</span>
+      <span class="status-dot" id="dbDot"></span>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-add" onclick="addGoal()">＋ إضافة هدف جديد</button>
+      <button class="btn btn-save-img" onclick="saveAsImage()">🖼️ حفظ كصورة</button>
+      <button class="btn btn-users" id="usersBtn" onclick="openUsersModal()" style="display:none">👥 إدارة المستخدمين</button>
+      <!-- <button class="btn btn-reset" onclick="resetAll()">↺ استعادة الافتراضي</button> -->
+      <button class="btn btn-logout" onclick="logout()">🚪 خروج</button>
+    </div>
+
+    <div class="goals-container" id="goalsContainer"></div>
+  </div>
+
+  <!-- مودال تعديل مربع -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h3 id="modalTitle">تعديل</h3>
+      <div class="field">
+        <label>الأيقونة (إيموجي)</label>
+        <input type="text" id="inputIcon" maxlength="4" placeholder="🎯">
+      </div>
+      <div class="field">
+        <label>العنوان</label>
+        <input type="text" id="inputTitle" placeholder="العنوان">
+      </div>
+      <div class="field">
+        <label>الوصف</label>
+        <input type="text" id="inputDesc" placeholder="وصف قصير">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-save" onclick="saveEdit()">حفظ</button>
+        <button class="btn btn-cancel" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال الخصوصية -->
+  <div class="modal-overlay" id="privacyOverlay">
+    <div class="modal">
+      <h3>خصوصية الهدف</h3>
+      <div class="field">
+        <label>من يقدر يشوف الهدف؟</label>
+        <select id="privacySelect">
+          <option value="private">🔒 خاص — أنا فقط</option>
+          <option value="public">🌐 عام — كل المستخدمين</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-save" onclick="savePrivacy()">حفظ</button>
+        <button class="btn btn-cancel" onclick="closePrivacy()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال إدارة المستخدمين -->
+  <div class="modal-overlay" id="usersOverlay">
+    <div class="modal" style="max-width:420px">
+      <h3>👥 إدارة المستخدمين</h3>
+      <div class="users-list" id="usersList"></div>
+      <div class="field">
+        <label>اسم مستخدم جديد</label>
+        <input type="text" id="newUserName" placeholder="مثال: ahmed">
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="text" id="newUserPass" placeholder="كلمة المرور">
+      </div>
+      <div class="field">
+        <label>
+          <input type="checkbox" id="newUserAdmin" style="width:auto;margin-left:6px">
+          مسؤول (يقدر يضيف مستخدمين)
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-save" onclick="addUser()">إضافة</button>
+        <button class="btn btn-cancel" onclick="closeUsersModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+  const AUTH_KEY = 'japanese_goals_auth_v2';
+
+  const DEFAULT_GOALS = [
+    {
+      center: { icon:'🎯', title:'الهدف الأساسي', desc:'نوم صحي وعميق كل ليلة' },
+      factors: [
+        { icon:'🌙', title:'غرفة مظلمة', desc:'ظلام تام قبل النوم' },
+        { icon:'❄️', title:'غرفة باردة', desc:'18-20 درجة مئوية' },
+        { icon:'⏰', title:'8 ساعات نوم', desc:'نوم عميق ومتواصل' },
+        { icon:'📵', title:'بدون شاشات', desc:'إيقاف الهاتف قبل ساعة' },
+        { icon:'☕', title:'بدون كافيين', desc:'لا قهوة بعد العصر' },
+        { icon:'🧘', title:'روتين هادئ', desc:'قراءة أو تأمل قبل النوم' },
+        { icon:'🚿', title:'دش دافئ', desc:'قبل النوم بساعة' },
+        { icon:'🏃', title:'رياضة نهاراً', desc:'30 دقيقة مشي' }
+      ]
+    },
+    {
+      center: { icon:'💪', title:'لياقة أفضل', desc:'جسم قوي ونشيط' },
+      factors: [
+        { icon:'🏋️', title:'تمرين قوة', desc:'3 مرات أسبوعياً' },
+        { icon:'🚶', title:'مشي يومي', desc:'10 آلاف خطوة' },
+        { icon:'💧', title:'شرب ماء', desc:'2-3 لتر يومياً' },
+        { icon:'🥗', title:'أكل صحي', desc:'خضار وبروتين' },
+        { icon:'😴', title:'نوم كافٍ', desc:'7-8 ساعات' },
+        { icon:'🧘', title:'تمدد', desc:'10 دقائق يومياً' },
+        { icon:'🚫', title:'بدون سكر', desc:'تقليل الحلويات' },
+        { icon:'📊', title:'متابعة', desc:'تسجيل التقدم' }
+      ]
+    },
+    {
+      center: { icon:'📚', title:'تعلّم مستمر', desc:'تطوير مهاراتي' },
+      factors: [
+        { icon:'📖', title:'قراءة', desc:'20 صفحة يومياً' },
+        { icon:'🎓', title:'كورس', desc:'درس أسبوعي' },
+        { icon:'✍️', title:'ملاحظات', desc:'تلخيص يومي' },
+        { icon:'🗣️', title:'ممارسة', desc:'تطبيق عملي' },
+        { icon:'📅', title:'جدولة', desc:'وقت ثابت' },
+        { icon:'🔁', title:'مراجعة', desc:'كل أسبوع' },
+        { icon:'🎯', title:'هدف صغير', desc:'كل يوم' },
+        { icon:'🏆', title:'مكافأة', desc:'بعد الإنجاز' }
+      ]
+    }
+  ];
+
+  let currentUser = null;
+  let isAdmin = false;
+  let goals = [];
+  let editing = null;
+  let privacyTarget = null;
+  let dbReady = false;
+  let dbWriteTimer = null;
+  let pendingWrite = false;
+
+  /* ===== تسجيل الدخول ===== */
+  async function checkLogin() {
+    const user = document.getElementById('usernameInput').value.trim();
+    const pass = document.getElementById('passwordInput').value;
+    const err = document.getElementById('loginError');
+    if (!user || !pass) {
+      err.textContent = 'أدخل اسم المستخدم وكلمة المرور';
+      err.classList.add('show');
+      return;
+    }
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user, password: pass })
+      });
+      if (res.status === 404) {
+        err.textContent = 'قاعدة البيانات غير متاحة';
+        err.classList.add('show');
+        return;
+      }
+      if (!res.ok) {
+        err.textContent = 'بيانات غير صحيحة';
+        err.classList.add('show');
+        document.getElementById('passwordInput').value = '';
+        return;
+      }
+      const data = await res.json();
+      currentUser = user;
+      isAdmin = !!data.isAdmin;
+      sessionStorage.setItem(AUTH_KEY, JSON.stringify({ user, isAdmin }));
+      showApp();
+      initDB();
+    } catch (e) {
+      err.textContent = 'تعذر الاتصال بالسيرفر';
+      err.classList.add('show');
+    }
+  }
+
+  function showApp() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainApp').classList.add('visible');
+    document.getElementById('currentUserLabel').textContent = currentUser + (isAdmin ? ' (مسؤول)' : '');
+    document.getElementById('usersBtn').style.display = isAdmin ? 'inline-flex' : 'none';
+  }
+
+  function logout() {
+    sessionStorage.removeItem(AUTH_KEY);
+    currentUser = null; isAdmin = false; goals = []; dbReady = false;
+    document.getElementById('mainApp').classList.remove('visible');
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('usernameInput').value = '';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('loginError').classList.remove('show');
+    document.getElementById('usernameInput').focus();
+  }
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
+    if (saved && saved.user) {
+      currentUser = saved.user;
+      isAdmin = !!saved.isAdmin;
+      showApp();
+      initDB();
+    }
+  } catch(e) {}
+
+  document.getElementById('passwordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkLogin();
+  });
+  document.getElementById('usernameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('passwordInput').focus();
+  });
+  document.getElementById('passwordInput').addEventListener('input', () => {
+    document.getElementById('loginError').classList.remove('show');
+  });
+  document.getElementById('usernameInput').addEventListener('input', () => {
+    document.getElementById('loginError').classList.remove('show');
+  });
+
+  /* ===== DB عبر السيرفر ===== */
+  function setStatus(text, state) {
+    document.getElementById('dbStatus').textContent = text;
+    const dot = document.getElementById('dbDot');
+    dot.className = 'status-dot' + (state ? ' ' + state : '');
+  }
+
+  async function initDB() {
+    setStatus('جاري الاتصال بقاعدة البيانات...', '');
+    try {
+      const res = await fetch('/api/goals?user=' + encodeURIComponent(currentUser));
+      if (res.status === 404) {
+        setStatus('⚠️ قاعدة البيانات غير متاحة', 'err');
+        goals = []; dbReady = false;
+        renderEmptyState();
+        return;
+      }
+      if (!res.ok) throw new Error('server error');
+      const data = await res.json();
+      goals = data.goals || [];
+      dbReady = true;
+      setStatus('متصل بقاعدة البيانات — الحفظ تلقائي ✅', 'ok');
+      render();
+    } catch (e) {
+      console.error(e);
+      setStatus('تعذر الاتصال بالسيرفر — شغّل node server.js', 'err');
+      goals = []; dbReady = false;
+      renderEmptyState();
+    }
+  }
+
+  function renderEmptyState() {
+    const container = document.getElementById('goalsContainer');
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">📁</div>
+        <div class="title">قاعدة البيانات غير متاحة</div>
+        <div class="desc">
+          تأكد من تشغيل السيرفر (node server.js)<br>
+          ثم أعد تحميل الصفحة
+        </div>
+      </div>
+    `;
+  }
+
+  async function writeDB() {
+    if (!dbReady || !currentUser) return;
+    try {
+      const myGoals = goals.filter(g => g.owner === currentUser);
+      const res = await fetch('/api/goals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user: currentUser, goals: myGoals })
+      });
+      if (!res.ok) throw new Error('write failed');
+      setStatus('تم الحفظ في قاعدة البيانات ✅', 'ok');
+    } catch (e) {
+      console.error(e);
+      setStatus('فشل الحفظ في قاعدة البيانات', 'err');
+    }
+  }
+
+  function scheduleSave() {
+    if (!dbReady) return;
+    pendingWrite = true;
+    clearTimeout(dbWriteTimer);
+    dbWriteTimer = setTimeout(async () => {
+      if (pendingWrite) { pendingWrite = false; await writeDB(); }
+    }, 400);
+  }
+
+  /* ===== العرض ===== */
+  const FACTOR_POSITIONS = ['f1','f2','f3','f4','f5','f6','f7','f8'];
+
+  function render() {
+    const container = document.getElementById('goalsContainer');
+    container.innerHTML = '';
+    if (!goals.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🎯</div>
+          <div class="title">لا توجد أهداف بعد</div>
+          <div class="desc">اضغط "＋ إضافة هدف جديد" لتبدأ</div>
+        </div>
+      `;
+      return;
+    }
+    goals.forEach((goal, gi) => {
+      const card = document.createElement('div');
+      card.className = 'goal-card';
+      const isOwner = goal.owner === currentUser;
+
+      if (isOwner) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-goal';
+        delBtn.innerHTML = '✕';
+        delBtn.title = 'حذف الهدف';
+        delBtn.onclick = e => { e.stopPropagation(); deleteGoal(gi); };
+        card.appendChild(delBtn);
+      }
+
+      if (isOwner) {
+        const tag = document.createElement('div');
+        const priv = goal.privacy || 'private';
+        tag.className = 'privacy-tag ' + priv;
+        tag.textContent = priv === 'public' ? '🌐 عام' : '🔒 خاص';
+        tag.title = 'اضغط لتغيير الخصوصية';
+        tag.onclick = e => { e.stopPropagation(); openPrivacy(gi); };
+        card.appendChild(tag);
+      }
+
+      if (!isOwner && goal.privacy === 'public') {
+        const tag = document.createElement('div');
+        tag.className = 'privacy-tag public readonly';
+        tag.textContent = '🌐 عام';
+        card.appendChild(tag);
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      const centerBox = makeBox(goal.center, 'center', '', isOwner ? () => openEdit(gi, 'center', null) : null);
+      if (!isOwner) centerBox.style.cursor = 'default';
+      grid.appendChild(centerBox);
+
+      goal.factors.forEach((f, fi) => {
+        const posClass = FACTOR_POSITIONS[fi] || '';
+        const factorBox = makeBox(f, 'factor', posClass, isOwner ? () => openEdit(gi, 'factor', fi) : null);
+        if (!isOwner) factorBox.style.cursor = 'default';
+        if (isOwner) {
+          const delF = document.createElement('button');
+          delF.className = 'del-factor';
+          delF.innerHTML = '✕';
+          delF.title = 'حذف العامل';
+          delF.onclick = e => { e.stopPropagation(); deleteFactor(gi, fi); };
+          factorBox.appendChild(delF);
+        }
+        grid.appendChild(factorBox);
+      });
+
+      if (isOwner && goal.factors.length < 8) {
+        const addBox = document.createElement('div');
+        addBox.className = 'add-factor';
+        addBox.innerHTML = '＋';
+        addBox.title = 'إضافة عامل';
+        addBox.classList.add(FACTOR_POSITIONS[goal.factors.length] || '');
+        addBox.onclick = () => addFactor(gi);
+        grid.appendChild(addBox);
+      }
+
+      card.appendChild(grid);
+      container.appendChild(card);
+    });
+  }
+
+  function makeBox(data, type, posClass, onClick) {
+    const box = document.createElement('div');
+    box.className = `box ${type} ${posClass}`;
+    if (onClick) box.onclick = onClick;
+    box.innerHTML = `
+      <div class="icon">${data.icon || ''}</div>
+      <div class="title">${data.title || ''}</div>
+      <div class="desc">${data.desc || ''}</div>
+      ${onClick ? '<span class="edit-hint">✎</span>' : ''}
+    `;
+    return box;
+  }
+
+  /* ===== تعديل ===== */
+  function openEdit(gi, type, fi) {
+    if (goals[gi].owner !== currentUser) return;
+    editing = { goalIndex: gi, type, factorIndex: fi };
+    const data = type === 'center' ? goals[gi].center : goals[gi].factors[fi];
+    document.getElementById('modalTitle').textContent = type === 'center' ? 'تعديل الهدف الأساسي' : `تعديل العامل ${fi+1}`;
+    document.getElementById('inputIcon').value = data.icon || '';
+    document.getElementById('inputTitle').value = data.title || '';
+    document.getElementById('inputDesc').value = data.desc || '';
+    document.getElementById('modalOverlay').classList.add('active');
+    document.getElementById('inputTitle').focus();
+  }
+  function saveEdit() {
+    if (!editing) return;
+    const icon = document.getElementById('inputIcon').value.trim();
+    const title = document.getElementById('inputTitle').value.trim();
+    const desc = document.getElementById('inputDesc').value.trim();
+    const data = editing.type === 'center' ? goals[editing.goalIndex].center : goals[editing.goalIndex].factors[editing.factorIndex];
+    data.icon = icon || data.icon;
+    data.title = title || data.title;
+    data.desc = desc;
+    scheduleSave();
+    closeModal();
+    render();
+  }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+    editing = null;
+  }
+
+  /* ===== إضافة/حذف ===== */
+  function addGoal() {
+    if (!dbReady) { alert('قاعدة البيانات غير متصلة — تأكد من تشغيل السيرفر'); return; }
+    goals.push({
+      owner: currentUser,
+      privacy: 'private',
+      center: { icon:'🎯', title:'هدف جديد', desc:'اضغط للتعديل' },
+      factors: [
+        { icon:'1️⃣', title:'عامل 1', desc:'وصف' },
+        { icon:'2️⃣', title:'عامل 2', desc:'وصف' },
+        { icon:'3️⃣', title:'عامل 3', desc:'وصف' },
+        { icon:'4️⃣', title:'عامل 4', desc:'وصف' },
+        { icon:'5️⃣', title:'عامل 5', desc:'وصف' },
+        { icon:'6️⃣', title:'عامل 6', desc:'وصف' },
+        { icon:'7️⃣', title:'عامل 7', desc:'وصف' },
+        { icon:'8️⃣', title:'عامل 8', desc:'وصف' }
+      ]
+    });
+    scheduleSave();
+    render();
+    setTimeout(() => {
+      const cards = document.querySelectorAll('.goal-card');
+      cards[cards.length - 1].scrollIntoView({ behavior:'smooth', block:'center' });
+    }, 100);
+  }
+  function deleteGoal(gi) {
+    if (goals[gi].owner !== currentUser) return;
+    if (confirm('حذف هذا الهدف؟')) {
+      goals.splice(gi, 1);
+      scheduleSave();
+      render();
+    }
+  }
+  function deleteFactor(gi, fi) {
+    if (goals[gi].owner !== currentUser) return;
+    if (goals[gi].factors.length <= 1) { alert('لا يمكن حذف العامل الوحيد.'); return; }
+    if (confirm('حذف هذا العامل؟')) {
+      goals[gi].factors.splice(fi, 1);
+      scheduleSave();
+      render();
+    }
+  }
+  function addFactor(gi) {
+    if (goals[gi].owner !== currentUser) return;
+    if (goals[gi].factors.length >= 8) return;
+    goals[gi].factors.push({ icon:'➕', title:'عامل جديد', desc:'اضغط للتعديل' });
+    scheduleSave();
+    render();
+  }
+
+  function resetAll() {
+    if (!dbReady) { alert('قاعدة البيانات غير متصلة'); return; }
+    if (confirm('استعادة الأهداف الافتراضية؟ سيتم استبدال أهدافك الحالية.')) {
+      goals = goals.filter(g => g.owner !== currentUser);
+      DEFAULT_GOALS.forEach(g => {
+        goals.push({ ...JSON.parse(JSON.stringify(g)), owner: currentUser, privacy: 'private' });
+      });
+      scheduleSave();
+      render();
+    }
+  }
+
+  /* ===== الخصوصية ===== */
+  function openPrivacy(gi) {
+    if (goals[gi].owner !== currentUser) return;
+    privacyTarget = gi;
+    document.getElementById('privacySelect').value = goals[gi].privacy || 'private';
+    document.getElementById('privacyOverlay').classList.add('active');
+  }
+  function savePrivacy() {
+    if (privacyTarget === null) return;
+    goals[privacyTarget].privacy = document.getElementById('privacySelect').value;
+    scheduleSave();
+    closePrivacy();
+    render();
+  }
+  function closePrivacy() {
+    document.getElementById('privacyOverlay').classList.remove('active');
+    privacyTarget = null;
+  }
+
+  /* ===== إدارة المستخدمين ===== */
+  async function openUsersModal() {
+    document.getElementById('usersOverlay').classList.add('active');
+    await loadUsersList();
+  }
+  function closeUsersModal() {
+    document.getElementById('usersOverlay').classList.remove('active');
+    document.getElementById('newUserName').value = '';
+    document.getElementById('newUserPass').value = '';
+    document.getElementById('newUserAdmin').checked = false;
+  }
+  async function loadUsersList() {
+    const container = document.getElementById('usersList');
+    container.innerHTML = '<div style="text-align:center;color:#8899aa;font-size:0.8rem">جاري التحميل...</div>';
+    try {
+      const res = await fetch('/api/users');
+      if (!res.ok) throw new Error('failed');
+      const data = await res.json();
+      if (!data.users.length) {
+        container.innerHTML = '<div style="text-align:center;color:#8899aa;font-size:0.8rem">لا يوجد مستخدمين</div>';
+        return;
+      }
+      container.innerHTML = '';
+      data.users.forEach(u => {
+        const row = document.createElement('div');
+        row.className = 'user-row';
+        row.innerHTML = `
+          <div>
+            <span class="uname">${u.user}</span>
+            ${u.isAdmin ? '<span class="admin-badge">مسؤول</span>' : ''}
+          </div>
+          ${u.user !== currentUser
+            ? `<button onclick="deleteUser('${u.user.replace(/'/g,"\\'")}')">حذف</button>`
+            : '<span style="color:#94a3b8;font-size:0.7rem">أنت</span>'}
+        `;
+        container.appendChild(row);
+      });
+    } catch (e) {
+      container.innerHTML = '<div style="text-align:center;color:#e94560;font-size:0.8rem">فشل التحميل</div>';
+    }
+  }
+  async function addUser() {
+    const user = document.getElementById('newUserName').value.trim();
+    const password = document.getElementById('newUserPass').value;
+    const isAdminNew = document.getElementById('newUserAdmin').checked;
+    if (!user || !password) {
+      alert('أدخل اسم المستخدم وكلمة المرور');
+      return;
+    }
+    try {
+      const res = await fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user, password, isAdmin: isAdminNew })
+      });
+      if (res.status === 409) { alert('المستخدم موجود بالفعل'); return; }
+      if (!res.ok) { alert('فشل الإضافة'); return; }
+      document.getElementById('newUserName').value = '';
+      document.getElementById('newUserPass').value = '';
+      document.getElementById('newUserAdmin').checked = false;
+      await loadUsersList();
+    } catch (e) {
+      alert('تعذر الاتصال بالسيرفر');
+    }
+  }
+  async function deleteUser(user) {
+    if (user === currentUser) { alert('لا يمكن حذف نفسك'); return; }
+    if (!confirm(`حذف المستخدم "${user}" وكل أهدافه؟`)) return;
+    try {
+      const res = await fetch('/api/users/' + encodeURIComponent(user), { method: 'DELETE' });
+      if (!res.ok) { alert('فشل الحذف'); return; }
+      await loadUsersList();
+    } catch (e) {
+      alert('تعذر الاتصال بالسيرفر');
+    }
+  }
+
+  /* ===== حفظ كصورة ===== */
+  async function saveAsImage() {
+    const container = document.getElementById('goalsContainer');
+    const btn = document.querySelector('.btn-save-img');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '⏳ جاري الحفظ...';
+    btn.disabled = true;
+    const hiddenEls = [];
+    document.querySelectorAll('.del-goal, .del-factor, .edit-hint, .add-factor').forEach(el => {
+      if (getComputedStyle(el).display !== 'none') {
+        hiddenEls.push({ el, prev: el.style.visibility });
+        el.style.visibility = 'hidden';
+      }
+    });
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = `position:fixed;top:-9999px;left:-9999px;background:#fff;padding:30px;width:${Math.max(container.scrollWidth,1300)}px;`;
+    const clone = container.cloneNode(true);
+    clone.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1300px;margin:0 auto;';
+    const titleEl = document.createElement('div');
+    titleEl.style.cssText = 'text-align:center;margin-bottom:20px;font-size:22px;font-weight:800;color:#c23152;';
+    titleEl.textContent = 'الطريقة اليابانية لتحقيق الأهداف';
+    wrapper.appendChild(titleEl);
+    wrapper.appendChild(clone);
+    document.body.appendChild(wrapper);
+    try {
+      const canvas = await html2canvas(wrapper, { backgroundColor:'#ffffff', scale:2, useCORS:true, logging:false });
+      const link = document.createElement('a');
+      link.download = 'الطريقة-اليابانية-للأهداف.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (err) {
+      console.error(err);
+      alert('حدث خطأ أثناء حفظ الصورة.');
+    } finally {
+      document.body.removeChild(wrapper);
+      hiddenEls.forEach(({ el, prev }) => { el.style.visibility = prev || ''; });
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    }
+  }
+
+  /* ===== إغلاق المودالات ===== */
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target.id === 'modalOverlay') closeModal();
+  });
+  document.getElementById('privacyOverlay').addEventListener('click', e => {
+    if (e.target.id === 'privacyOverlay') closePrivacy();
+  });
+  document.getElementById('usersOverlay').addEventListener('click', e => {
+    if (e.target.id === 'usersOverlay') closeUsersModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closePrivacy(); closeUsersModal(); }
+    if (e.key === 'Enter' && editing) saveEdit();
+  });
+
+  window.addEventListener('beforeunload', () => {
+    if (pendingWrite && dbReady) writeDB();
+  });
+</script>
+</body>
+</html>
