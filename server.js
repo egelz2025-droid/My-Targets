@@ -195,14 +195,34 @@ app.delete('/api/users/:user', async (req, res) => {
 });
 
 /* ===== بدء التشغيل ===== */
-initDB()
+/* ===== بدء التشغيل ===== */
+let dbInitialized = false;
+
+const dbReady = initDB()
   .then(() => {
-    app.listen(PORT, () => {
-      console.log(`✅ السيرفر شغال: http://localhost:${PORT}`);
-      console.log(`📁 قاعدة البيانات: PostgreSQL`);
-    });
+    dbInitialized = true;
+    console.log('PostgreSQL initialized successfully');
   })
   .catch(err => {
-    console.error('❌ فشل تهيئة قاعدة البيانات:', err);
-    process.exit(1);
+    console.error('Database initialization failed:', err);
+    throw err;
   });
+
+app.use(async (req, res, next) => {
+  try {
+    await dbReady;
+    next();
+  } catch (error) {
+    res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
+  }
+});
+
+if (require.main === module) {
+  dbReady.then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  }).catch(() => process.exit(1));
+}
+
+module.exports = app;
