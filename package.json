@@ -9,5 +9,9 @@
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^12.11.1",
     "express": "^4.19.2"
+  },
+    "allowScripts": {
+    "better-sqlite3": true
   }
+
 }
